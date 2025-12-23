@@ -1,0 +1,126 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct account {
+    int accNo;
+    char name[50];
+    float balance;
+};
+
+void createAccount() {
+    struct account a;
+    FILE *fp = fopen("bank.dat", "ab");
+
+    printf("\nEnter Account Number: ");
+    scanf("%d", &a.accNo);
+
+    printf("Enter Name: ");
+    scanf(" %[^\n]", a.name);
+
+    printf("Enter Initial Balance: ");
+    scanf("%f", &a.balance);
+
+    fwrite(&a, sizeof(a), 1, fp);
+    fclose(fp);
+
+    printf("\nAccount created successfully!\n");
+}
+
+void displayAccounts() {
+    struct account a;
+    FILE *fp = fopen("bank.dat", "rb");
+
+    if (fp == NULL) {
+        printf("\nNo records found.\n");
+        return;
+    }
+
+    printf("\n--- Account Details ---\n");
+    while (fread(&a, sizeof(a), 1, fp)) {
+        printf("\nAccount No : %d", a.accNo);
+        printf("\nName       : %s", a.name);
+        printf("\nBalance    : %.2f\n", a.balance);
+    }
+    fclose(fp);
+}
+
+void deposit() {
+    struct account a;
+    FILE *fp = fopen("bank.dat", "rb+");
+    int acc;
+    float amt;
+
+    printf("\nEnter Account Number: ");
+    scanf("%d", &acc);
+
+    while (fread(&a, sizeof(a), 1, fp)) {
+        if (a.accNo == acc) {
+            printf("Enter Deposit Amount: ");
+            scanf("%f", &amt);
+            a.balance += amt;
+            fseek(fp, -sizeof(a), SEEK_CUR);
+            fwrite(&a, sizeof(a), 1, fp);
+            printf("\nAmount Deposited Successfully!\n");
+            fclose(fp);
+            return;
+        }
+    }
+    printf("\nAccount not found!\n");
+    fclose(fp);
+}
+
+void withdraw() {
+    struct account a;
+    FILE *fp = fopen("bank.dat", "rb+");
+    int acc;
+    float amt;
+
+    printf("\nEnter Account Number: ");
+    scanf("%d", &acc);
+
+    while (fread(&a, sizeof(a), 1, fp)) {
+        if (a.accNo == acc) {
+            printf("Enter Withdrawal Amount: ");
+            scanf("%f", &amt);
+            if (amt <= a.balance) {
+                a.balance -= amt;
+                fseek(fp, -sizeof(a), SEEK_CUR);
+                fwrite(&a, sizeof(a), 1, fp);
+                printf("\nWithdrawal Successful!\n");
+            } else {
+                printf("\nInsufficient Balance!\n");
+            }
+            fclose(fp);
+            return;
+        }
+    }
+    printf("\nAccount not found!\n");
+    fclose(fp);
+}
+
+int main() {
+    int choice;
+
+    do {
+        printf("\n====== BANK MANAGEMENT SYSTEM ======");
+        printf("\n1. Create Account");
+        printf("\n2. Display All Accounts");
+        printf("\n3. Deposit Money");
+        printf("\n4. Withdraw Money");
+        printf("\n5. Exit");
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: createAccount(); break;
+            case 2: displayAccounts(); break;
+            case 3: deposit(); break;
+            case 4: withdraw(); break;
+            case 5: printf("\nThank you!\n"); break;
+            default: printf("\nInvalid choice!\n");
+        }
+    } while (choice != 5);
+
+    return 0;
+}
